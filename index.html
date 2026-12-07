@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DELTA – pptx2md – Végső tesztelési jelentés</title>
+  <style>
+    body {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 16px;
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+      color: #222;
+      background: white;
+    }
+    h1, h2, h3 { line-height: 1.25; }
+    h2 { margin-top: 40px; border-bottom: 1px solid #bbb; padding-bottom: 5px; }
+    a { color: #174a87; }
+    .scroll { overflow-x: auto; margin: 12px 0 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { border: 1px solid #aaa; padding: 7px 9px; text-align: left; vertical-align: top; }
+    thead { background: #eee; }
+    tbody th { font-weight: normal; }
+    .cases { min-width: 690px; table-layout: fixed; }
+    .cases th:first-child { width: 23%; }
+    .cases thead th:nth-child(2) { width: 20%; }
+    .command { display: inline-block; font-size: 0.82rem; font-weight: normal; overflow-wrap: anywhere; }
+    summary { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Végső tesztelési jelentés - pptx2md</h1>
+    <p>DELTA csapat</p>
+  </header>
+  <main>
+    <section id="modszerek" aria-label="A tesztelés módszere és környezete">
+      <p>A pptx2md egy Pythonban írt parancssori program. PowerPoint-fájlból Markdown-fájlt készít.
+        Azt néztük meg, hogy a kimenetben megmarad-e a prezentáció vizsgált tartalma, valamint hogy a program hogyan reagál hibás adatokra.</p>
+      <p>A funkcionális teszteket a parancssorból végeztük a csapat tárolójában lévő <code>pptx2md-master</code> forrással.
+        Kis, saját készítésű PPTX-eket használtunk. A programot a bemenet, a Markdown-kimenet és az üzenetek alapján vizsgáltuk.
+        A hatókör az alap Markdown-kimenet. A táblázatok, a többoszlopos mód, a TiddlyWiki, a Madoko, a Quarto és a teljesítménymérés kívül maradt a terven.</p>
+      <ul>
+        <li><strong>Ekvivalenciaosztályok.</strong> Például egy valódi PPTX és egy PPTX-re átnevezett szövegfájl más-más bemeneti csoportot képvisel.</li>
+        <li><strong>Határértékek.</strong> Megnéztük az első és az utolsó diát, a nulla diaszámot és az üres prezentációt.</li>
+        <li><strong>Hibasejtés.</strong> Kipróbáltunk hiányzó fájlt, hibás címlistát, valamint ékezetes és szóközös neveket.</li>
+      </ul>
+      <h2>Tesztkörnyezet</h2>
+      <ul>
+        <li><strong>A teszttervben</strong> Windows 11, macOS 14, Python 3.12</li>
+        <li><strong>Windows.</strong> A tervben megadott Windows 11, Python 3.12</li>
+        <li><strong>macOS.</strong> A tervben megadottnál újabb környezetet használtunk, macOS 27.2.1, Python 3.13.14
+      </ul>
+    </section>
+
+    <section id="eredmenyek">
+      <h2>Funkcionális eredmények röviden</h2>
+      <p>A TF-1–TF-6 összesen 41 tesztesetből állt (TC = Test Case).</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Funkcionális eredmények összefoglalója">
+      <table class="">
+        <thead><tr><th scope="col">Feltétel</th><th scope="col">Esetek</th><th scope="col">Mit tapasztaltunk?</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><a href="#tf1">TF-1</a></th><td>6</td><td>Az alapkonvertálás működött. Az első alcím Macen külön címsor lett.</td></tr>
+        <tr><th scope="row"><a href="#tf2">TF-2</a></th><td>5</td><td>A szóközös alcím működött. Két címszintnél eltért a Windows és a macOS megfigyelése.</td></tr>
+        <tr><th scope="row"><a href="#tf3">TF-3</a></th><td>4</td><td>Macen az ékezetek és az ékezetes útvonal rendben vannak. A kombinált formázás eltért, a linkhez és a listához pontosabb bemenet kell.</td></tr>
+        <tr><th scope="row"><a href="#tf4">TF-4</a></th><td>6</td><td>A képmentés és a linkek működtek. Macen két ismételt futás után is pontosan két kép maradt.</td></tr>
+        <tr><th scope="row"><a href="#tf5">TF-5</a></th><td>3</td><td>Az 1., 2. és 3. dia kiválasztható. A hibás diaszám külön figyelmeztetés nélkül üres fájlt adott.</td></tr>
+        <tr><th scope="row"><a href="#tf6">TF-6</a></th><td>17</td><td>A hibás bemeneteknél több esetben hosszú Python-hibalistát kaptunk.</td></tr>
+        <tr><th scope="row"><strong>Összesen</strong></th><td>41</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section id="tf1">
+      <h2>TF-1 – Alapkonvertálás</h2>
+      <p>Gál Patrik</p>
+      <p>A tesztekhez a <code>teszteset1.pptx</code>, <code>teszteset2.pptx</code> és <code>teszteset5.pptx</code> fájlokat használtuk.
+        Az alapértelmezett és a megadott kimeneti úttal is vizsgáltuk a szöveg sorrendjét.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-1 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-1.1</strong><br>Alapértelmezett kimenet<br><code class="command">pptx2md teszteset1.pptx</code></th><td>Létrejön az out.md, és a három dia címe az eredeti sorrendben jelenik meg.</td><td><strong>Sikeres.</strong> Létrejött az out.md, és a három dia címe sorrendben volt. Az első dia alcíme a feljegyzés szerint kimaradt.</td><td><strong>A konvertálás működött.</strong> A három dia címe sorrendben volt. Az első dia alcíme külön címsorként is megjelent.</td></tr>
+        <tr><th scope="row"><strong>TC-1.2</strong><br>Szövegdobozok sorrendje<br><code class="command">pptx2md teszteset1.pptx -o out/1.md</code></th><td>A második dia négy doboza soronként, balról jobbra kerül a fájlba.</td><td><strong>Sikeres.</strong> A négy szövegdoboz a várt sorrendben került a fájlba.</td><td><strong>Sikeres.</strong> A sorrend felső bal, felső jobb, alsó bal, majd a másik alsó bal oldali doboz volt.</td></tr>
+        <tr><th scope="row"><strong>TC-1.3</strong><br>Új kimeneti almappa<br><code class="command">pptx2md teszteset1.pptx -o out/almappa/2.md</code></th><td>A még hiányzó almappa létrejön, és a program oda menti a Markdown-fájlt.</td><td><strong>Sikeres.</strong> A program létrehozta az almappát, és oda mentette a 2.md fájlt.</td><td><strong>Sikeres.</strong> A még hiányzó almappával együtt létrejött az out/almappa/2.md.</td></tr>
+        <tr><th scope="row"><strong>TC-1.4</strong><br>Ékezet és szóköz a kimeneti névben<br><code class="command">pptx2md teszteset1.pptx -o &quot;out/ékezetes szóközös kimenet.md&quot;</code></th><td>A Markdown a pontosan megadott néven jön létre.</td><td><strong>Sikeres.</strong> A fájl az ékezetes, szóközt tartalmazó néven jött létre.</td><td><strong>Sikeres.</strong> A fájl pontosan az out/ékezetes szóközös kimenet.md néven jött létre.</td></tr>
+        <tr><th scope="row"><strong>TC-1.5</strong><br>Két dia címe és szövege<br><code class="command">pptx2md teszteset2.pptx -o out/4.md</code></th><td>Mindkét dia címe és törzsszövege megmarad, és a két rész elkülönül.</td><td><strong>Sikeres.</strong> Mindkét dia címe és szövege megmaradt, üres sorral elválasztva.</td><td><strong>Sikeres.</strong> A két cím és törzsszöveg megmaradt, a részeket üres sor választotta el.</td></tr>
+        <tr><th scope="row"><strong>TC-1.6</strong><br>Ismétlődő címsor<br><code class="command">pptx2md teszteset5.pptx -o out/5.md</code></th><td>Az egymást követő, azonos című két dia szövege egy címsor alá kerül.</td><td><strong>Sikeres.</strong> Az azonos című két dia szövege egy címsor alá került.</td><td><strong>Sikeres.</strong> Egyetlen # Ismetlodo cim készült, alatta mindkét dia szövegével.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section id="tf2">
+      <h2>TF-2 – Címek felismerése</h2>
+      <p>Gál Patrik</p>
+      <p>A <code>-t</code> kapcsolóval saját címlistát adtunk meg. Megnéztük, hogy a behúzás és az ismétlődő címek hogyan változtatják meg a Markdown-címsorokat.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-2 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-2.7</strong><br>Alcím szóközös behúzással<br><code class="command">pptx2md teszteset4.pptx -t cimek_lista.txt -o out/6.md</code></th><td>A behúzott cím alcím lesz. A listából hiányzó cím a legmélyebb szintre kerül.</td><td><strong>Sikeresnek jelöltük.</strong> A feljegyzett címszintek 1, 2 és 3 voltak. A harmadik szintet az elmentett címlistával újra össze kell vetni.</td><td><strong>Az alcím helyes.</strong> A kimenet # Bevezetes, ## Reszletek és #### Egyeb tema lett. A harmadik cím eltér a Windows-feljegyzéstől.</td></tr>
+        <tr><th scope="row"><strong>TC-2.8</strong><br>Ismétlődő cím saját címlistával<br><code class="command">pptx2md teszteset5.pptx -t cimek_lista.txt -o out/7.md</code></th><td>A jegyzőkönyv szerint a listán kívüli ismétlődő cím 3. szintű lesz, alatta mindkét dia szövegével.</td><td><strong>Sikeresnek jelöltük.</strong> Mindkét dia szövege egy cím alá került. A feljegyzett cím ### Ismetlodo cim volt.</td><td><strong>Mindkét dia szövege megmaradt.</strong> Egyetlen ## Ismetlodo cim készült. A cím második szinten szerepel a listában.</td></tr>
+        <tr><th scope="row"><strong>TC-2.9</strong><br>Alcím tabulátorral<br><code class="command">pptx2md teszteset3.pptx -t cimek_tab.txt -o out/8.md</code></th><td>A tesztelő „## Reszletek” alcímet várt.</td><td><strong>Eltért a várttól.</strong> A Reszletek alcím helyett főcím lett.</td><td><strong>Eltért a várt eredménytől.</strong> Itt is # Reszletek lett. A használati leírás szóközös behúzást ad meg.</td></tr>
+        <tr><th scope="row"><strong>TC-2.10</strong><br>Ismétlődő cím megtartása<br><code class="command">pptx2md teszteset5.pptx --keep-similar-titles -o out/9.md</code></th><td>Mindkét címsor megmarad, a második végén „(cont.)” jelenik meg.</td><td><strong>Sikeres.</strong> A második címsor is megmaradt, a végén a (cont.) jelöléssel.</td><td><strong>Sikeres.</strong> Mindkét cím megmaradt, a második # Ismetlodo cim (cont.) lett.</td></tr>
+        <tr><th scope="row"><strong>TC-2.11</strong><br>Visszalépés az első címsorszintre<br><code class="command">pptx2md teszteset4.pptx -t cimek_visszalepes.txt -o out/10.md</code></th><td>A címsorok szintje egymás után 1, 2 és 1.</td><td><strong>Sikeres.</strong> A címszintek sorrendben 1, 2 és 1 voltak.</td><td><strong>Sikeres.</strong> A sorrend # Bevezetes, ## Reszletek, # Egyeb tema.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A címlistában a TEST már harmadik szintű, az Egyeb tema egyáltalán nem szerepel. A helyi kód a legnagyobb szint utánra teszi a listán kívüli címet. Az Ismetlodo cim szerepel a listában második szinten, ezért külön, biztosan eltérő címmel kell a listán kívüli esetet kipróbálnunk.</p>
+    </section>
+
+    <section id="tf3">
+      <h2>TF-3 – Formázás, linkek és listák</h2>
+      <p>Szvetnik Ádám</p>
+      <p>A <code>tf3_tf5_teszt.pptx</code> három diából áll. Az első három ellenőrzéshez ugyanazt az <code>out_tf3.md</code> fájlt használtuk.
+        A bemeneti fájl ellenőrzése során két helyen eltérést találtunk a tesztben leírt adathoz képest.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-3 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-3.1</strong><br>Félkövér, dőlt és kombinált szöveg<br><code class="command">pptx2md tf3_tf5_teszt.pptx -o out_tf3.md</code></th><td>Mindhárom formázás és a magyar ékezetek megmaradnak.</td><td><strong>Jelzett eltérés.</strong> Aláhúzásos jelölést és eltorzult ékezeteket láttunk a kimenetben.</td><td><strong>Részben sikeres.</strong> A fájlban megmaradtak az ékezetek. A külön félkövér és dőlt szóhoz jó jelölést kaptunk. A kombinált szónál a program csak dőlt jelölést adott.</td></tr>
+        <tr><th scope="row"><strong>TC-3.2</strong><br>Az SZTE hivatkozása</th><td>Ugyanabban az out_tf3.md fájlban az „SZTE honlap” felirat az egyetem honlapjára mutat.</td><td><strong>Jelzett eltérés.</strong> Láttunk linket a Markdownban. A mellékelt PPTX ellenőrzött linkcélja about:blank.</td><td><strong>A bemenetet pontosítani kell.</strong> A Markdown-link célja about:blank volt, ahogy a mellékelt PPTX-ben is.</td></tr>
+        <tr><th scope="row"><strong>TC-3.3</strong><br>Pontozott és számozott lista</th><td>Az out_tf3.md fájlban a háromszintű pontozott és a kétszintű számozott lista megőrzi a szintjeit.</td><td><strong>Jelzett eltérés.</strong> A pontozott résznél látszott a behúzás. A számozás eltért attól, amire számítottunk.</td><td><strong>A bemenetet pontosítani kell.</strong> A Markdownban két felsorolási szint volt. Mindkét számozott sor csillagos listaelemmé vált, az 1.1. sima szövegként szerepelt.</td></tr>
+        <tr><th scope="row"><strong>TC-3.4</strong><br>Ékezetes útvonal<br><code class="command">pptx2md &quot;teszt mappa/áéíóöőúüű prezentacio.pptx&quot; -o &quot;out/kimenet ékezet.md&quot;</code></th><td>A szóközös, ékezetes bemeneti és kimeneti útvonallal is elkészül a Markdown.</td><td><strong>Várt működés.</strong> A szóközös, ékezetes útvonalakon is megfelelő tartalmú Markdown-fájlt kapunk.</td><td><strong>Sikeres.</strong> Az ékezetes nevű másolatból elkészült az out/kimenet ékezet.md. Tartalma megegyezett az alapfuttatás kimenetével.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A linkpróbához valódi SZTE-linket kell beállítanunk. A pontozott rész első sora sima bekezdés, a két számozott sor pedig egy szinten van. Ezekhez pontosabb bemenet kell. Az aláhúzásos jelölés a Markdown szabályos része is lehet, ezért a formázásnál megnéztük a fájl tartalmát és a feldolgozott szöveget is.</p>
+    </section>
+
+    <section id="tf4">
+      <h2>TF-4 – Képek kinyerése</h2>
+      <p>Horváth Dániel</p>
+      <p>Megnéztük, hogy a program külön menti-e a képeket, és a Markdownból megnyithatók-e.
+        A forrásfájlok között volt kétképes, ékezetes nevű és kép nélküli prezentáció.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-4 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-4.1</strong><br>Alapértelmezett képmappa<br><code class="command">pptx2md kepek_alap.pptx -o out/tc1.md</code></th><td>Két kép kerül az img mappába. A Markdown két hivatkozása a képekre mutat.</td><td><strong>Sikeres.</strong> Két kép került az img mappába. Mindkét link helyes volt.</td><td><strong>Sikeres.</strong> Egy PNG és egy JPG került az out/img mappába. A két link olvasható képre mutatott.</td></tr>
+        <tr><th scope="row"><strong>TC-4.2</strong><br>Saját képmappa<br><code class="command">pptx2md kepek_alap.pptx -o out/tc2.md -i out/sajat_kepek</code></th><td>Mindkét kép a megadott mappába kerül, és oda mutatnak a linkek.</td><td><strong>Sikeres.</strong> A két kép a megadott mappába került. A linkek oda mutattak.</td><td><strong>Sikeres.</strong> Mindkét kép az out/sajat_kepek mappába került. A két képlink célját ellenőriztük.</td></tr>
+        <tr><th scope="row"><strong>TC-4.3</strong><br>Képkinyerés kikapcsolása<br><code class="command">pptx2md kepek_alap.pptx -o out/tc3.md --disable-image</code></th><td>A szöveg megmarad, kép és képlink nélkül.</td><td><strong>Sikeres.</strong> Szöveges kimenet készült, kép és képlink nélkül.</td><td><strong>Sikeres.</strong> A szöveg megmaradt. Képfájl és képlink nem készült.</td></tr>
+        <tr><th scope="row"><strong>TC-4.4</strong><br>Ékezetes, szóközös fájlnév és mappa<br><code class="command">pptx2md &quot;képes teszt fájl.pptx&quot; -o &quot;out/képes kimenet.md&quot; -i &quot;out/képek mappa&quot;</code></th><td>A kép a megadott mappába kerül, és a Markdown előnézetében látszik.</td><td><strong>Sikeres.</strong> A kép megjelent az előnézetben.</td><td><strong>A mentés és a link működött.</strong> Az out/képek mappa mappában lévő PNG-re mutatott a link, és a kép olvasható volt. A próbában a fájlt és a linket ellenőriztük.</td></tr>
+        <tr><th scope="row"><strong>TC-4.5</strong><br>Prezentáció kép nélkül<br><code class="command">pptx2md szoveg_kep_nelkul.pptx -o out/tc5.md -i out/ures_kepek</code></th><td>A Markdown elkészül, és szöveget tartalmaz törött képlink nélkül.</td><td><strong>Sikeres.</strong> A Markdown elkészült, és csak szöveget tartalmazott.</td><td><strong>Sikeres.</strong> A Markdown szöveget tartalmazott, képfájl és képlink nélkül.</td></tr>
+        <tr><th scope="row"><strong>TC-4.6</strong><br>Hosszú kapcsoló és ismételt futás<br><code class="command">pptx2md kepek_alap.pptx -o out/tc6.md --image-dir out/hosszu_kapcsolo_kepek</code></th><td>A --image-dir ugyanúgy működik, mint az -i. A második futás után sem lesz képmásolat.</td><td><strong>Mindkét futás sikerült.</strong> A képfájlok darabszámát a két futás után nem írtuk fel.</td><td><strong>Sikeres.</strong> Mindkét futás után pontosan ugyanaz a két képfájl volt a mappában. A linkek érvényesek voltak.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section id="tf5">
+      <h2>TF-5 – Egyetlen dia kiválasztása</h2>
+      <p>Szvetnik Ádám</p>
+      <p>A <code>--page</code> kapcsolóval a háromdiás mintafájl különböző diáit választottuk ki. A diaválasztást és a kimenet szövegének minőségét külön figyeltük.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-5 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-5.1</strong><br>Középső dia<br><code class="command">pptx2md tf3_tf5_teszt.pptx --page 2 -o page2.md</code></th><td>Csak a második dia kerül a kimenetbe.</td><td><strong>A diaválasztás sikeres.</strong> Csak a második dia került a fájlba. A szövegnél ékezet- és formázási eltérést jegyeztünk fel.</td><td><strong>A diaválasztás sikeres.</strong> A page2.md csak a második dia szövegét tartalmazta. Az ékezetek megmaradtak.</td></tr>
+        <tr><th scope="row"><strong>TC-5.2</strong><br>Első és utolsó dia<br><code class="command">pptx2md tf3_tf5_teszt.pptx --page 1 -o page1.md</code><br><code class="command">pptx2md tf3_tf5_teszt.pptx --page 3 -o page3.md</code></th><td>A két külön fájlba rendre az első, illetve a harmadik dia kerül.</td><td><strong>A diaválasztás sikeres.</strong> Mindkét fájlban a kért dia volt. A szövegnél itt is eltérést jegyeztünk fel.</td><td><strong>A diaválasztás sikeres.</strong> A page1.md az első, a page3.md a harmadik dia tartalmát adta. Az első dián a TF-3-ban megfigyelt kombinált formázási eltérés látszott.</td></tr>
+        <tr><th scope="row"><strong>TC-5.3</strong><br>Tartományon kívüli diaszám<br><code class="command">pptx2md tf3_tf5_teszt.pptx --page 0 -o page0.md</code><br><code class="command">pptx2md tf3_tf5_teszt.pptx --page 99 -o page99.md</code></th><td>Megfigyeljük, milyen visszajelzést kap a felhasználó érvénytelen diaszámra.</td><td><strong>Eltérés.</strong> A 0 és a 99 üres fájlt adott, külön figyelmeztetés nélkül.</td><td><strong>Eltérés.</strong> A 0, a 99 és a külön kipróbált 4 is 0 bájtos fájlt adott, 0-s kilépési kóddal, külön figyelmeztetés nélkül.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A háromdiás mintán a 4 az első túl nagy diaszám. A plusz macOS-en <code class="command">pptx2md tf3_tf5_teszt.pptx --page 4 -o page4.md</code> parancsot futtattuk.</p>
+    </section>
+
+    <section id="tf6">
+      <h2>TF-6 – Hibás és szélsőséges bemenetek</h2>
+      <p>Szabó Gábor István</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="TF-6 tesztesetek">
+      <table class="cases">
+        <thead><tr><th scope="col">Teszteset</th><th scope="col">Mit vártunk?</th><th scope="col">Windows 11</th><th scope="col">macOS</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><strong>TC-6.1</strong><br>Szövegfájl PPTX néven<br><code class="command">pptx2md szovegnek_alcazva.pptx -o out/6-01.md</code></th><td>Érthető hibaüzenetet kapunk, és nem készül Markdown.</td><td><strong>Várt működés.</strong> Érthető hibajelzést kapunk, és nem készül Markdown.</td><td><strong>Sikertelen.</strong> BadZipFile hibát és hosszú technikai hibalistát kaptunk. Markdown nem készült.</td></tr>
+        <tr><th scope="row"><strong>TC-6.2</strong><br>Word-fájl PPTX néven<br><code class="command">pptx2md word_atnevezve.pptx -o out/6-02.md</code></th><td>A program érthetően jelzi, hogy a bemenet nem PowerPoint-fájl.</td><td><strong>Várt működés.</strong> A program röviden jelzi, hogy a bemenet Word-dokumentum.</td><td><strong>Sikertelen.</strong> A ValueError megnevezte a fájltípust. Az üzenet mellett a teljes technikai hibalista is megjelent.</td></tr>
+        <tr><th scope="row"><strong>TC-6.3</strong><br>Nulla bájtos fájl<br><code class="command">pptx2md nulla_bajt.pptx -o out/6-03.md</code></th><td>A program érthető hibát jelez, Markdown-fájl nélkül.</td><td><strong>Várt működés.</strong> Az üres fájlra érthető hibajelzés jelenik meg, kimeneti fájl nélkül.</td><td><strong>Sikertelen.</strong> BadZipFile hibával állt le, és nem készült Markdown.</td></tr>
+        <tr><th scope="row"><strong>TC-6.4</strong><br>Prezentáció nulla diával<br><code class="command">pptx2md nulla_dia.pptx -o out/6-04.md</code></th><td>A futás sikerül. A Markdown üres vagy csak rövid bevezetőt tartalmaz.</td><td><strong>Várt működés.</strong> A program diák nélküli prezentációból is létrehozza a kimenetet.</td><td><strong>Sikeres.</strong> A futás létrehozott egy 0 bájtos Markdown-fájlt.</td></tr>
+        <tr><th scope="row"><strong>TC-6.5</strong><br>Egyetlen üres dia<br><code class="command">pptx2md egy_ures_dia.pptx -o out/6-05.md</code></th><td>A program hiba nélkül létrehozza a Markdown-fájlt.</td><td><strong>Várt működés.</strong> Az üres diából üres Markdown-fájl készül.</td><td><strong>Sikeres.</strong> Az üres dia alapján üres Markdown készült.</td></tr>
+        <tr><th scope="row"><strong>TC-6.6</strong><br>Nulla mint diaszám<br><code class="command">pptx2md alap.pptx --page 0 -o out/6-06.md</code></th><td>Ez a teszteset érthető figyelmeztetést vagy üres kimenetet fogad el.</td><td><strong>Kapcsolódó TF-5 próba.</strong> A 0 másik prezentációval üres fájlt adott, figyelmeztetés nélkül.</td><td><strong>A TF-6 elvárása szerint sikeres.</strong> Üres fájlt kaptunk külön figyelmeztetés nélkül.</td></tr>
+        <tr><th scope="row"><strong>TC-6.7</strong><br>Túl nagy diaszám<br><code class="command">pptx2md alap.pptx --page 999 -o out/6-07.md</code></th><td>Ez a teszteset érthető figyelmeztetést vagy üres kimenetet fogad el.</td><td><strong>Kapcsolódó TF-5 próba.</strong> A 99-es diaszám üres fájlt adott, figyelmeztetés nélkül.</td><td><strong>A TF-6 elvárása szerint sikeres.</strong> A 999 üres fájlt adott külön figyelmeztetés nélkül.</td></tr>
+        <tr><th scope="row"><strong>TC-6.8</strong><br>Nem létező fájl<br><code class="command">pptx2md nem_letezik.pptx -o out/6-08.md</code></th><td>Az üzenet megnevezi a hiányzó fájlt, hosszú technikai hibalista nélkül.</td><td><strong>Kapcsolódó hibajelzés.</strong> A BUG-1 Windows alatt is említi a hosszú hibalistát.</td><td><strong>Sikertelen.</strong> Az üzenet megnevezte a fájlt, majd FileNotFoundError és technikai hibalista jelent meg.</td></tr>
+        <tr><th scope="row"><strong>TC-6.9</strong><br>Sérült PowerPoint-fájl<br><code class="command">pptx2md serult.pptx -o out/6-09.md</code></th><td>Érthető hibaüzenet jelenik meg, és nem jön létre kimeneti fájl.</td><td><strong>Várt működés.</strong> A sérült fájlra rövid hibaüzenetet kapunk, Markdown-kimenet nélkül.</td><td><strong>Sikertelen.</strong> BadZipFile hibával állt le, kimeneti fájl nélkül.</td></tr>
+        <tr><th scope="row"><strong>TC-6.10</strong><br>A fájlnév elmarad<br><code class="command">pptx2md</code></th><td>A program röviden jelzi, hogy a fájlnév kötelező.</td><td><strong>Várt működés.</strong> Az üzenet röviden jelzi, hogy a fájlnév kötelező.</td><td><strong>Sikeres negatív teszt.</strong> Röviden kiírta, hogy a fájlnév kötelező. A kilépési kód 2 volt.</td></tr>
+        <tr><th scope="row"><strong>TC-6.11</strong><br>Ékezetes fájlnév<br><code class="command">pptx2md &quot;árvíztűrő.pptx&quot; -o out/6-11.md</code></th><td>A fájl megnyílik, és az ékezetes cím megmarad a Markdownban.</td><td><strong>Kapcsolódó TF-4 próba.</strong> A program kezelte az ékezetes fájlnevet.</td><td><strong>Sikeres.</strong> A Markdown létrejött. A cím és a törzsszöveg ékezetei megmaradtak.</td></tr>
+        <tr><th scope="row"><strong>TC-6.12</strong><br>Szóköz a fájlnévben<br><code class="command">pptx2md &quot;két szó van itt.pptx&quot; -o out/6-12.md</code></th><td>A megadott nevű fájl konvertálható.</td><td><strong>Kapcsolódó TF-4 próba.</strong> A program kezelte a szóközt a fájlnévben.</td><td><strong>Sikeres.</strong> A szóközös fájlnevet kezelte, a várt szöveg megjelent.</td></tr>
+        <tr><th scope="row"><strong>TC-6.13</strong><br>Ékezetes, szóközös kimeneti útvonal<br><code class="command">pptx2md kepes.pptx -o &quot;out/ékezetes kimenet mappa/ki menet.md&quot; -i &quot;out/ékezetes kimenet mappa/képek mappa&quot;</code></th><td>A kép és a Markdown a nekik megadott mappába kerül.</td><td><strong>Kapcsolódó TF-4 próba.</strong> Ékezetes és szóközös útvonallal a kép megjelent az előnézetben.</td><td><strong>Sikeres.</strong> A Markdown és a kép a megadott helyre került. A képlink az olvasható PNG-re mutatott.</td></tr>
+        <tr><th scope="row"><strong>TC-6.14</strong><br>Meglévő mappa a kimeneti fájl helyén<br><code class="command">pptx2md alap.pptx -o .</code></th><td>A program érthetően jelzi, hogy az -o után fájlnév szükséges.</td><td><strong>Várt működés.</strong> A program röviden jelzi, hogy az -o után fájlnév kell.</td><td><strong>Sikertelen.</strong> IsADirectoryError és hosszú technikai hibalista jelent meg.</td></tr>
+        <tr><th scope="row"><strong>TC-6.15</strong><br>Relatív és abszolút útvonal együtt<br><code class="command">pptx2md kepes.pptx -o out/6-15.md -i &quot;$PWD/out/abszolut-kepek&quot;</code></th><td>A relatív Markdown-útvonal és az abszolút képmappa együtt is használható.</td><td><strong>Várt működés.</strong> A relatív kimenet és az abszolút képmappa együtt is használható.</td><td><strong>Sikertelen.</strong> A relatív -o és az abszolút -i együtt ValueError hibát adott.</td></tr>
+        <tr><th scope="row"><strong>TC-6.16</strong><br>Nem létező címlista<br><code class="command">pptx2md alap.pptx -t hianyzo_lista.txt -o out/6-16.md</code></th><td>A program érthetően jelzi, hogy a címlista hiányzik.</td><td><strong>Várt működés.</strong> A program röviden megnevezi a hiányzó címlistát.</td><td><strong>Sikertelen.</strong> FileNotFoundError és hosszú hibalista jelent meg a hiányzó címlista miatt.</td></tr>
+        <tr><th scope="row"><strong>TC-6.17</strong><br>Szóközök a címlista végén<br><code class="command">pptx2md alap.pptx -t cimlista_hibas.txt -o out/6-17.md</code></th><td>A csak szóközöket tartalmazó utolsó sor kimarad, a konvertálás folytatódik.</td><td><strong>Várt működés.</strong> A program átugorja a szóközös utolsó sort, és folytatja a konvertálást.</td><td><strong>Sikertelen.</strong> A záró újsor nélküli, csak szóközös utolsó sornál IndexError miatt megszakadt a futás.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>Macen 8 eset úgy viselkedett, ahogy vártuk, 9 esetben eltérést találtunk. A hiányzó fájlnévnél az elvárt rövid hibajelzés és a 2-es kilépési kód sikeres negatív tesztet jelentett.</p>
+      <p>Az érvénytelen diaszámnál a TF-6 elvárása elfogadta az üres fájlt. A TF-5-ben a figyelmeztetés hiányát eltérésként jelöltük. A két értékelés különbsége a tesztesetek eltérő elvárásából adódik.</p>
+    </section>
+
+    <section id="statikus">
+      <h2>Statikus teszt</h2>
+      <p>Szalkai-Szabó Ádám</p>
+      <p>A Flake8 a Python forráskódot a program futtatása nélkül ellenőrizte. A futásban 79 karakter volt a megengedett sorhossz.
+        Az elmentett napló 110 találatot tartalmaz, ebből 98 a sorhosszra vonatkozik. A projekt saját formázója 120 karakteres korlátot használ.</p>
+      <p><code class="command">python3 -m flake8 pptx2md --statistics --count --output-file=flake8_naplo.txt</code></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Flake8-találatok szabályonként">
+      <table class="">
+        <thead><tr><th scope="col">Kód</th><th scope="col">Darab</th><th scope="col">Mit jelzett az eszköz?</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">E501</th><td>98</td><td>79 karakternél hosszabb sor.</td></tr>
+        <tr><th scope="row">E722</th><td>8</td><td>A kivételkezelő ágban nincs megadva a kivétel típusa.</td></tr>
+        <tr><th scope="row">E731</th><td>2</td><td>Változóhoz rendelt lambda kifejezés.</td></tr>
+        <tr><th scope="row">E131</th><td>1</td><td>A folytatósor behúzása eltér.</td></tr>
+        <tr><th scope="row">W291</th><td>1</td><td>Fölösleges szóköz a sor végén.</td></tr>
+        <tr><th scope="row">Összesen</th><td>110</td><td>Öt különböző szabály.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A legtöbb találat a <code>parser.py</code> és az <code>outputter.py</code> fájlban volt. A köztes riport 187 találatot közölt.
+        Az eltérés tisztázásához a két parancsot, az eszközbeállításokat és a tesztelt commitot kell összevetni.</p>
+      <details>
+        <summary>Találatok fájlonként</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="Flake8-találatok fájlonként">
+      <table class="">
+        <thead><tr><th scope="col">Fájl</th><th scope="col">Találat</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">parser.py</th><td>35</td></tr>
+        <tr><th scope="row">outputter.py</th><td>29</td></tr>
+        <tr><th scope="row">multi_column.py</th><td>22</td></tr>
+        <tr><th scope="row">__main__.py</th><td>18</td></tr>
+        <tr><th scope="row">utils.py</th><td>4</td></tr>
+        <tr><th scope="row">types.py</th><td>2</td></tr>
+        <tr><th scope="row">Összesen</th><td>110</td></tr>
+        </tbody>
+      </table>
+    </div>
+      </details>
+      <details>
+        <summary>A 12 külön átnézett találat</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label="A 12 külön átnézett Flake8-találat">
+      <table class="">
+        <thead><tr><th scope="col">Hely</th><th scope="col">Kód</th><th scope="col">Értékelés</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">__main__.py 28. sor</th><td>E501</td><td>Az argumentumkezelő beállítása 80 karakteres. Két sorban könnyebb lenne átnézni.</td></tr>
+        <tr><th scope="row">__main__.py 29. sor</th><td>E501</td><td>A bemeneti fájl beállításának sora 97 karakteres. A kapcsoló és a leírás elférne külön sorban.</td></tr>
+        <tr><th scope="row">__main__.py 30. sor</th><td>E501</td><td>A címlista beállításának sora 98 karakteres. A súgószöveg külön sorba kerülhetne.</td></tr>
+        <tr><th scope="row">__main__.py 31. sor</th><td>E501</td><td>A kimeneti fájl beállítása 88 karakteres sorban van.</td></tr>
+        <tr><th scope="row">outputter.py 22. sor</th><td>E501</td><td>Egy 109 karakteres import. Többsoros tördeléssel áttekinthetőbb lenne.</td></tr>
+        <tr><th scope="row">types.py 82. sor</th><td>E501</td><td>A 104 karakteres dokumentációs szöveget két sorra lehetne törni.</td></tr>
+        <tr><th scope="row">types.py 148. sor</th><td>E501</td><td>A típusok 97 karakteres felsorolása több sorban olvashatóbb lenne.</td></tr>
+        <tr><th scope="row">parser.py 81. sor</th><td>E131</td><td>A folytatósor behúzása eltér a környező soroktól.</td></tr>
+        <tr><th scope="row">outputter.py 372. sor</th><td>W291</td><td>A sor végi szóköz a generált Quarto-szöveg része. Törlés után a kimenetet is ellenőrizni kellene.</td></tr>
+        <tr><th scope="row">outputter.py 178. sor</th><td>E731</td><td>A változóhoz rendelt lambdát elnevezett függvényként könnyebb lehetne olvasni.</td></tr>
+        <tr><th scope="row">multi_column.py 74. sor</th><td>E722</td><td>Az ág kivételtípus nélkül fog el hibákat, ezért nehezebb lehet azonosítani a hibát.</td></tr>
+        <tr><th scope="row">parser.py 235. sor</th><td>E722</td><td>Az except: pass elrejtheti egy beágyazott kép feldolgozásakor fellépő hibát.</td></tr>
+        </tbody>
+      </table>
+    </div>
+      </details>
+    </section>
+
+    <section id="kodlefedettseg">
+      <h2>Kódlefedettség</h2>
+      <p>Szalkai-Szabó Ádám</p>
+      <p>A coverage.py a TF-1–TF-6 futásai közben rögzítette, mely kódsorokat érte el a program. A futások adatait a <code>--append</code> kapcsolóval gyűjtöttük össze.
+        A hibás bemenettel végzett próbák is szerepelnek a mérésben.</p>
+      <p><code class="command">python -m coverage run --append -m pptx2md test_data/teszteset1.pptx</code></p>
+      <p>Az összesített utasításlefedettség <strong>58,4%</strong>. A <strong>888 mérhető utasításból 519 futott le</strong>, 369 kimaradt.
+        Az elágazások lefedettségéről külön mérés nem készült.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Utasításlefedettség forrásfájlonként">
+      <table class="coverage">
+        <thead><tr><th scope="col">Fájl</th><th scope="col">Utasítás</th><th scope="col">Lefutott</th><th scope="col">Kimaradt</th><th scope="col">Lefedettség</th><th scope="col">Kimaradt sorok sorszámai</th></tr></thead>
+        <tbody>
+        <tr><th scope="row"><code>pptx2md/__init__.py</code></th><td>3</td><td>3</td><td>0</td><td>100,0%</td><td>—</td></tr>
+        <tr><th scope="row"><code>pptx2md/__main__.py</code></th><td>38</td><td>38</td><td>0</td><td>100,0%</td><td>—</td></tr>
+        <tr><th scope="row"><code>pptx2md/entry.py</code></th><td>26</td><td>19</td><td>7</td><td>73,1%</td><td>36–39, 42, 44, 46</td></tr>
+        <tr><th scope="row"><code>pptx2md/image.py</code></th><td>5</td><td>0</td><td>5</td><td>0,0%</td><td>19, 33, 35–37</td></tr>
+        <tr><th scope="row"><code>pptx2md/log.py</code></th><td>23</td><td>19</td><td>4</td><td>82,6%</td><td>28–29, 35, 45</td></tr>
+        <tr><th scope="row"><code>pptx2md/multi_column.py</code></th><td>151</td><td>22</td><td>129</td><td>14,6%</td><td>32, 37, 42–43, 47–48, 52, 54, 58–61, 66–68, 72–75, 77–80, 82–85, 88–90, 92, 94–102, 104–107, 111–115, 117–120, 125–132, 134, 136–139, 141, 143, 148, 150, 152, 154–155, 158–164, 166, 168, 170–175, 177–178, 180–183, 185, 187–188, 191, 193–199, 201–203, 205, 207, 211, 213–214, 216–217, 220–222, 224, 226–227, 229, 231, 233, 235–236, 238–239, 245</td></tr>
+        <tr><th scope="row"><code>pptx2md/outputter.py</code></th><td>285</td><td>147</td><td>138</td><td>51,6%</td><td>42–43, 70–71, 75–77, 80, 88, 91, 104, 116, 122, 125, 128, 131, 134, 137, 140, 143, 146, 149, 175, 178–181, 190, 207–208, 211, 214, 217, 220–221, 223, 226, 229, 232, 235, 238, 241–242, 248–251, 254, 257, 260, 263–266, 268–270, 273, 276, 279, 282, 285, 288–290, 296–298, 301, 303, 305, 308–311, 313–317, 321–322, 324–336, 338–346, 348, 350–355, 357–361, 363–364, 366, 369, 385, 388, 391, 394–395, 397, 400–403, 406, 409, 412, 415, 418, 421–423</td></tr>
+        <tr><th scope="row"><code>pptx2md/parser.py</code></th><td>186</td><td>133</td><td>53</td><td>71,5%</td><td>100, 104–105, 111, 141, 171–184, 188, 192–194, 202, 205–206, 223–227, 229–236, 250–258, 263, 265–266, 268, 273</td></tr>
+        <tr><th scope="row"><code>pptx2md/types.py</code></th><td>103</td><td>103</td><td>0</td><td>100,0%</td><td>—</td></tr>
+        <tr><th scope="row"><code>pptx2md/utils.py</code></th><td>68</td><td>35</td><td>33</td><td>51,5%</td><td>29–31, 37–53, 64–71, 73, 75–76, 100–101</td></tr>
+        <tr><th scope="row"><strong>Összesen</strong></th><td>888</td><td>519</td><td>369</td><td>58,4%</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A többoszlopos mód kívül volt a tesztelés hatókörén, ezért a <code>multi_column.py</code> csak 14,6%-ot ért el.
+        Az <code>outputter.py</code> több, külön kimeneti formátumhoz tartozó része kimaradt. Az <code>image.py</code> külön WMF-konvertáló segédfüggvénye nem futott.</p>
+      <h3>A lefedettségmérés parancsai</h3>
+      <p>A naplóban 42 parancs szerepel, ebből 32 nulla, 10 pedig nem nulla kilépési kóddal zárult.
+        Egy teszt eredménye attól függ, hogy a program a várt módon viselkedett-e. Például a kötelező fájlnév elhagyása sikeres negatív teszt 2-es kilépési kóddal.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Parancsfuttatások és kilépési kódok">
+      <table class="">
+        <thead><tr><th scope="col">Tesztfeltétel</th><th scope="col">Parancs</th><th scope="col">Nulla kilépési kód</th><th scope="col">Nem nulla kilépési kód</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">TF-1</th><td>6</td><td>6</td><td>0</td></tr>
+        <tr><th scope="row">TF-2</th><td>5</td><td>5</td><td>0</td></tr>
+        <tr><th scope="row">TF-3</th><td>2</td><td>2</td><td>0</td></tr>
+        <tr><th scope="row">TF-4</th><td>7</td><td>7</td><td>0</td></tr>
+        <tr><th scope="row">TF-5</th><td>5</td><td>5</td><td>0</td></tr>
+        <tr><th scope="row">TF-6</th><td>17</td><td>7</td><td>10</td></tr>
+        <tr><th scope="row">Összesen</th><td>42</td><td>32</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A lefedettségi adatok forrása a <code>coverage.json</code> és a futási napló.</p>
+    </section>
+
+    <section id="hibak">
+      <h2>Talált hibák</h2>
+      <p>A hibákhoz BUG-azonosító tartozik. A súlyosságot a tesztanyag alapján adtuk meg.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="A tesztelés során rögzített hibák">
+        <table>
+          <thead><tr><th scope="col">Azonosító</th><th scope="col">Súlyosság</th><th scope="col">Teszt vagy forrás</th><th scope="col">Hiba</th><th scope="col">Mit tapasztaltunk?</th></tr></thead>
+          <tbody>
+        <tr><th scope="row">BUG-1</th><td>Közepes</td><td>Köztes riport</td><td>Hiányzó bemeneti fájlnál hosszú hibalista jelenik meg.</td><td>Macen láttuk a fájl nevét és a hosszú hibalistát.</td></tr>
+        <tr><th scope="row">BUG-2</th><td>Közepes</td><td>Köztes riport</td><td>Érvénytelen diaszámnál üres fájl jön létre, külön figyelmeztetés nélkül.</td><td>Windows alatt a 0 és a 99, Macen a 0, a 4 és a 99 is ezt adta.</td></tr>
+        <tr><th scope="row">BUG-3</th><td>Magas</td><td>Köztes riport</td><td>Windowson ékezetes és szóközös névnél hibás képlinket is kaptunk.</td><td>A TC-4.4 Windows-próbán megjelent a kép. Macen olvasható PNG-re mutatott a link.</td></tr>
+        <tr><th scope="row">BUG-4</th><td>Alacsony</td><td>Köztes riport</td><td>A .txt bemenetre kapott üzenetből nem derült ki a kiterjesztés problémája.</td><td>A jelzés közvetlenül .txt végű bemenetre vonatkozik. A TC-6.1-ben a szövegfájl .pptx kiterjesztést kapott.</td></tr>
+        <tr><th scope="row">BUG-5</th><td>Közepes</td><td>TC-6.1, TC-6.2, TC-6.3, TC-6.9</td><td>Hibás, üres vagy sérült bemenetnél hosszú Python-hibalista jelenik meg.</td><td>A macOS-próbákban az átnevezett szöveg- és Word-fájl, a nulla bájtos és a sérült fájl is így állt le.</td></tr>
+        <tr><th scope="row">BUG-6</th><td>Alacsony</td><td>TC-6.14</td><td>Ha mappát adunk meg kimeneti fájl helyett, hosszú hibalista jelenik meg.</td><td>Macen IsADirectoryError kivételt kaptunk.</td></tr>
+        <tr><th scope="row">BUG-7</th><td>Közepes</td><td>TC-6.15</td><td>A relatív Markdown-útvonal és az abszolút képmappa együtt leállást okoz.</td><td>Macen ValueError kivételt kaptunk.</td></tr>
+        <tr><th scope="row">BUG-8</th><td>Alacsony</td><td>TC-6.16</td><td>Hiányzó címlistánál hosszú hibalista jelenik meg.</td><td>Macen FileNotFoundError kivételt kaptunk.</td></tr>
+        <tr><th scope="row">BUG-9</th><td>Alacsony</td><td>TC-6.17</td><td>A csak szóközökből álló, újsor nélküli utolsó címlistasor leállítja a futást.</td><td>Macen IndexError kivételt kaptunk.</td></tr>
+        <tr><th scope="row">BUG-10</th><td>Besorolás nélkül</td><td>TC-3.1</td><td>A félkövér-dőlt szövegrészhez csak dőlt Markdown-jelölés készül.</td><td>Ezt a macOS-kimenetben láttuk.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>A címszinteknél eltérő kimeneteket jegyeztünk fel. A link- és listapróba eredményét a mellékelt PPTX tényleges tartalma alapján értékeltük. Ezek a megfigyelések az érintett teszteseteknél szerepelnek.</p>
+    </section>
+
+    <section id="lezaras">
+      <h2>Lezárás</h2>
+      <p>A vizsgált mintákon működött az alapkonvertálás, a szokásos képek mentése és az érvényes diaválasztás. A hibás bemeneteknél több esetben nehezen olvasható vagy hiányos visszajelzést kaptunk.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="A tesztterv kilépési feltételei">
+      <table class="">
+        <thead><tr><th scope="col">Feltétel</th><th scope="col">Állapot</th><th scope="col">Mi alapján?</th></tr></thead>
+        <tbody>
+        <tr><th scope="row">Statikus elemzés és legalább 10 találat átnézése</th><td>Teljesült</td><td>Elmentett Flake8-napló, 110 találat, 12 egyenként értékelt tétel.</td></tr>
+        <tr><th scope="row">HTML-lefedettségi jelentés</th><td>Teljesült</td><td>Az index.html kódlefedettségi fejezete tartalmazza a mérés összesítését és a fájladatokat.</td></tr>
+        <tr><th scope="row">A hibák rögzítése a GitLabban</th><td>Folyamatban</td><td>Issue-k !!!!!</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p>A funkcionális próbák eredményeit a TF-1–TF-6 táblázatokban, a Flake8-ellenőrzést és a kódlefedettséget a saját fejezetükben foglaltuk össze. A táblázatok a tényleges futási környezet és a rendelkezésre álló kimenetek alapján mutatják az eredményeket.</p>
+    </section>
+  </main>
+</body>
+</html>
